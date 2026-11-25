@@ -1,5 +1,7 @@
 ## TODO
 
+## DONE
+
 ### Download key reference material pdfs to reference folder
 External Docs/figures linked in espplan and wavin docs. Update internal refs to point to local copies.
 Also, update lists of external files to be md bullet lists.
@@ -16,7 +18,4 @@ To be delivered as `plan.md`. Should not include upload testing but anticipate t
   - plan should include example of how config should be input.
 - support for floor temp sensor not needed
 
-
-
-## DONE
-
+Completed in [the reference archive](reference/SOURCES.md) and [the implementation plan](plan.md).

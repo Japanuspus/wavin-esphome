@@ -10,7 +10,7 @@ These projects implement or explore the **Wavin AHC 9000 / Jablotron AC-116** pr
 
 ## ESP8266 MQTT implementation — complete original schematic
 
-- **[dkjonas — Wavin-AHC-9000-mqtt](https://github.com/dkjonas/Wavin-AHC-9000-mqtt)** — classic ESP8266/NodeMCU with MAX3072E, DC/DC supply and MQTT Discovery. The [actual original schematic](https://github.com/dkjonas/Wavin-AHC-9000-mqtt/blob/master/electronics/schematic.png) shows:
+- **[dkjonas — Wavin-AHC-9000-mqtt](https://github.com/dkjonas/Wavin-AHC-9000-mqtt)** — classic ESP8266/NodeMCU with MAX3072E, DC/DC supply and MQTT Discovery. The [actual original schematic](Wavin_MQTT_schematic.png) shows:
 
   | Wavin RJ45 (T568B) | MAX3072E / supply |
   |---|---|
@@ -19,7 +19,7 @@ These projects implement or explore the **Wavin AHC 9000 / Jablotron AC-116** pr
   | Pin 6 (green): A | MAX3072E pin 6 (`A`) |
   | Pin 8 (brown): +24 V | DC/DC `IN+` (pin 7 unused *in this schematic*) |
 
-  **NodeMCU ↔ MAX3072E mapping:** `D7 / GPIO13 (RX) ← RO pin 1`; `D8 / GPIO15 (TX) → DI pin 4`; `D1 / GPIO5 → /RE pin 2 and DE pin 3`; `3V3 → VCC pin 8`; `GND → GND pin 5`. **Exact source:** [schematic.png](https://raw.githubusercontent.com/dkjonas/Wavin-AHC-9000-mqtt/master/electronics/schematic.png), also linked from the [README Hardware section](https://github.com/dkjonas/Wavin-AHC-9000-mqtt/blob/master/README.md#hardware). This is a **different board and 3.3 V regulator**; do not replicate its power conversion on ESPlan.
+  **NodeMCU ↔ MAX3072E mapping:** `D7 / GPIO13 (RX) ← RO pin 1`; `D8 / GPIO15 (TX) → DI pin 4`; `D1 / GPIO5 → /RE pin 2 and DE pin 3`; `3V3 → VCC pin 8`; `GND → GND pin 5`. **Exact source:** [schematic.png](Wavin_MQTT_schematic.png), also linked from the [README Hardware section](https://github.com/dkjonas/Wavin-AHC-9000-mqtt/blob/master/README.md#hardware). This is a **different board and 3.3 V regulator**; do not replicate its power conversion on ESPlan.
 
 ## USB/Python alternatives and community notes
 

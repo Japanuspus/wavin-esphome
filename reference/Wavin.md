@@ -12,7 +12,13 @@ The Wavin AHC 9000 is a multi-zone floor-heating controller manufactured by Jabl
 | 6 | A (TX/RX+) | A |
 | 7, 8 | +24 V DC | `12/24V IN/OUT` **only after verifying supply current capacity** |
 
-**Physical source:** local [Wavin technical note 1422-3-2014, p. 1, RJ45 table](Wavin_AHC_9000_CTS_Modbus_technical_note.pdf); [ESPlan terminal definitions](https://github.com/LaskaKit/ESPlan/blob/main/README.md#-rs485--wiring--terminal-voltage). For an independent wiring reference, see the local [Visility application note, p. 5 (A/B and T568B colours)](Visility_Wavin_application_note_v1.2.pdf). Wavin specifies no maximum current for the RJ45's 24 V feed in these documents; its actuator current rating is **not** a rating for this output. Measure/verify before powering the ESPlan from Wavin. Do not plug the Wavin RJ45 directly into Ethernet equipment. File provenance and hashes are in [SOURCES.md](SOURCES.md).
+Wiring references
+
+- [Wavin technical note 1422-3-2014, p. 1, RJ45 table](Wavin_AHC_9000_CTS_Modbus_technical_note.pdf)
+- [ESPlan manufacturer terminal definitions](ESPlan_v2.1_manufacturer_README.txt)
+- [Visility application note, p. 5, A/B and T568B colours](Visility_Wavin_application_note_v1.2.pdf)
+
+Wavin specifies no maximum current for the RJ45's 24 V feed in these documents; its actuator current rating is **not** a rating for this output. Measure/verify before powering the ESPlan from Wavin. Do not plug the Wavin RJ45 directly into Ethernet equipment. File provenance and hashes are in [SOURCES.md](SOURCES.md).
 
 ## Protocol and documents
 
