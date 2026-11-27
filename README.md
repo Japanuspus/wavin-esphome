@@ -1,33 +1,55 @@
 # Wavin AHC 9000 bridge
 
-Home Assistant integration for a Wavin AHC 9000 (Jablotron AC-116) using a LaskaKit ESPlan v2.1 RS485-to-Ethernet board. 
+This ESPHome firmware connects a Wavin AHC 9000 (Jablotron AC-116) to Home Assistant over wired Ethernet using a LaskaKit ESPlan v2.1. Each configured thermostat appears as one room climate control.
 
-When installed, the board is powered by the RS485 port on the Wavin and communicates with Home Assistant via wired ethernet.
-This repo provides a justfile for building and flashing an implementation to the ESPlan board:
+## Configure and build
 
-## Installing firmware to ESPlan board
+On Linux x86-64 install Docker Engine and `just`. From the repository root, create your local configuration once.
 
-Connect board to local computer via USB, then connect and upload as follows:
-
-```
-just <TODO>
-just <TODO>
+```sh
+cp -n rooms.example.yaml rooms.yaml
+(umask 077; set -C; printf 'api_key: "%s"\n' "$(openssl rand -base64 32)" > secrets.yaml)
 ```
 
-## Connecting ESPlan board to the Wavin system
+Edit `rooms.yaml` to match the output numbers on your Wavin controller. Use `name: Bedroom` and `channel: 1` for a thermostat controlling output 1, or `members: [2, 3]` for a thermostat shared by outputs 2 and 3. Use each connected output once. Keep the encryption key for pairing and subsequent builds. The build uses local configuration and works with Home Assistant disconnected.
 
-The ESPlan board is connected to either of the RJ45 connectors on the Wavin via a modified ethernet patch cable.
-The cable should be cut and connected to the ESPlan screw terminals as follows:
+```sh
+just check
+just build
+```
 
-<TODO>
+If this checkout includes the prepared release and unpacked image, you can use the bundled tools directly after creating your local YAML files.
 
+```sh
+export WAVIN_ROOTFS="$PWD/.build-tools/rootfs" WAVIN_OFFLINE=1
+release/just check
+release/just build
+```
 
-## Integrating with Home Assistant
+The first online build on a new host downloads the pinned ESPHome image and toolchain. For an archived build environment, follow the [offline restore instructions](docs/build.md).
 
-<TODO>
+## Install over USB
 
+Connect the ESPlan to the build computer with a USB-C data cable. Identify its serial port under `/dev/serial/by-id/` or `/dev/ttyUSB*` and supply that path. Your account needs serial access.
 
+```sh
+just upload /dev/ttyUSB0
+```
 
-## Documentation
-- `docs`: Implementation documentation 
-- `reference`: Reference material on hardware and prior art
+## Connect to the Wavin controller
+
+Use a separate Ethernet patch cable from the ESPlan LAN jack to your network. For the Wavin connection, wire a modified patch cable from either Wavin CTS socket to the ESPlan screw terminals. Identify conductors by RJ45 pin number and check continuity before connecting power.
+
+| Wavin CTS RJ45 pins | ESPlan terminal |
+| --- | --- |
+| 1 and 2 | GND |
+| 3 | B |
+| 4 and 5 | Leave disconnected |
+| 6 | A |
+| 7 and 8 | +24 V, conditional on supply capacity |
+
+For initial testing, power the ESPlan over USB and insulate pins 7 and 8. Before using those pins for power, verify the CTS port can supply the board’s operating and startup current. The installation assumes a controller with firmware MC61015 or later and no Wavin display sharing the bus. [Wavin wiring references](reference/Wavin.md) and [ESPlan schematic and board notes](reference/ESPlan.md)
+
+## Pair with Home Assistant
+
+Open **Settings → Devices & services** and configure the discovered ESPHome device. For manual setup, add **ESPHome** and enter the board’s DHCP address or `wavin-bridge.local`, port `6053`. Supply the `api_key` from your local secrets file. The climate names come from `rooms.yaml`. [Home Assistant ESPHome integration](https://www.home-assistant.io/integrations/esphome/)

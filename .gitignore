@@ -1,0 +1,8 @@
+.cache/
+.venv/
+.esphome/
+.build-tools/
+release/
+__pycache__/
+secrets.yaml
+rooms.yaml

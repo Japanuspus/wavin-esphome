@@ -1,0 +1,8 @@
+- platform: wavin_ahc9000
+  wavin_ahc9000_id: wavin
+  name: Bedroom
+  channel: 1
+- platform: wavin_ahc9000
+  wavin_ahc9000_id: wavin
+  name: Living Room
+  members: [2, 3]

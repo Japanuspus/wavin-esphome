@@ -1,0 +1,38 @@
+esphome:
+  name: wavin-bridge
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_APP_REPRODUCIBLE_BUILD: "y"
+external_components:
+  - source:
+      type: local
+      path: esphome/components
+    components: [wavin_ahc9000]
+ethernet:
+  type: LAN8720
+  mdc_pin: GPIO23
+  mdio_pin: GPIO18
+  clk:
+    pin: GPIO17
+    mode: CLK_OUT
+  phy_addr: 0
+  power_pin: GPIO5
+uart:
+  id: wavin_uart
+  tx_pin: GPIO4
+  rx_pin: GPIO36
+  baud_rate: 38400
+  parity: NONE
+  stop_bits: 1
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_key
+wavin_ahc9000:
+  id: wavin
+  uart_id: wavin_uart
+climate: !include rooms.yaml
+logger:

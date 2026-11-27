@@ -1,6 +1,10 @@
 ## TODO
 
+- Test USB upload on the ESPlan v2.1 using the installation room map and a private API key. Verify Ethernet pairing and Wavin channel readings on hardware.
+
 ## DONE
+
+- Implemented the [firmware build and USB upload recipes](README.md) and verified an [offline, byte-identical rebuild](docs/build.md).
 
 ### Download key reference material pdfs to reference folder
 External Docs/figures linked in espplan and wavin docs. Update internal refs to point to local copies.

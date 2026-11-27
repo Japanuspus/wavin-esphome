@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+image=ghcr.io/esphome/esphome@sha256:3c695e452b3ed1d901d4380dc784921e009f9dd92b20da05b0649982ae62ebf0
+cache=${WAVIN_CACHE:-"$PWD/.build-tools/cache"}
+mkdir -p "$cache"
+cache=$(realpath "$cache")
+env_args=(SOURCE_DATE_EPOCH=1759276800 PYTHONHASHSEED=0 PLATFORMIO_CORE_DIR=/cache/platformio
+          PLATFORMIO_LIBDEPS_DIR=/cache/libdeps XDG_CACHE_HOME=/cache/xdg HOME=/cache/home IDF_COMPONENT_CACHE_PATH=/cache/idf
+          PLATFORMIO_SETTING_ENABLE_TELEMETRY=no)
+device=
+case ${1:-} in
+    check) args=(esphome config wavin.yaml) ;;
+    build)
+        build_dir=.esphome/build/wavin-bridge
+        mkdir -p "$build_dir"
+        if [[ -d "$cache/managed_components" && ! -d "$build_dir/managed_components" ]]; then
+            cp -a "$cache/managed_components" "$build_dir/"
+        fi
+        # ESPHome removes the IDF lock when generating a new component manifest.
+        args=(sh -ec 'esphome compile --only-generate wavin.yaml
+            lock=.esphome/build/wavin-bridge/dependencies.lock
+            cmp -s esphome/dependencies.lock "$lock" || cp esphome/dependencies.lock "$lock"
+            exec esphome compile wavin.yaml') ;;
+    upload)
+        device=$(realpath -e "${2:?specify the USB serial device}")
+        [[ -c "$device" ]] || { echo "Expected a serial character device" >&2; exit 1; }
+        factory=.esphome/build/wavin-bridge/.pioenvs/wavin-bridge/firmware.factory.bin
+        [[ -s "$factory" ]] || { echo "Run just build before uploading" >&2; exit 1; }
+        args=(esphome upload wavin.yaml --device "$device" --file "$factory") ;;
+    *) exit 2 ;;
+esac
+if [[ -n ${WAVIN_ROOTFS:-} ]]; then
+    # Use the unpacked pinned image on hosts with rootless Bubblewrap.
+    options=(--ro-bind "$WAVIN_ROOTFS" / --proc /proc --dev /dev --tmpfs /tmp
+             --ro-bind /etc/resolv.conf /etc/resolv.conf --bind "$PWD" /config
+             --bind "$cache" /cache --chdir /config)
+    [[ ${WAVIN_OFFLINE:-0} != 1 ]] || options+=(--unshare-net)
+    [[ -z "$device" ]] || options+=(--dev-bind "$device" "$device")
+    exec bwrap "${options[@]}" /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "${env_args[@]}" "${args[@]}"
+fi
+options=(--rm --platform linux/amd64 --user "$(id -u):$(id -g)" -v "$PWD:/config" -v "$cache:/cache" -w /config)
+for value in "${env_args[@]}"; do options+=(-e "$value"); done
+[[ ${WAVIN_OFFLINE:-0} != 1 ]] || options+=(--network none)
+[[ -z "$device" ]] || options+=(--device "$device" --group-add "$(stat -c %g "$device")")
+# A restored docker archive may have only a local tag. Match its immutable image config ID.
+image_id=sha256:4387b95319ff9c25ab246e595c471a902de1d234cec6c444a51a5ca0b508078b
+if docker image inspect "$image_id" >/dev/null 2>&1; then image="$image_id"; fi
+exec docker run "${options[@]}" --entrypoint "${args[0]}" "$image" "${args[@]:1}"
