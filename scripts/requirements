@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+missing=()
+for program in just podman; do
+    command -v "$program" >/dev/null || missing+=("$program")
+done
+if (( ${#missing[@]} )); then
+    printf 'Missing required command on PATH: %s\n' "${missing[@]}" >&2
+    exit 127
+fi

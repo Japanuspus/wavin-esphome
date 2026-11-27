@@ -1,6 +1,6 @@
 # Firmware build and recovery
 
-The build runs on Linux amd64 in the ESPHome 2025.9.3 image. The launcher pins its platform manifest and checks the immutable image ID for a locally restored copy. Both container backends mount source at `/config` and toolchain state at `/cache`. The fixed `SOURCE_DATE_EPOCH`, Python hash seed, and ESP-IDF reproducible-build setting keep compilation timestamps and generated inputs stable.
+The build runs on Linux amd64 in the ESPHome 2025.9.3 image. The launcher pins its platform manifest and checks the immutable image ID for a locally restored copy. Rootless Podman mounts source at `/config` and toolchain state at `/cache`. The fixed `SOURCE_DATE_EPOCH`, Python hash seed, and ESP-IDF reproducible-build setting keep compilation timestamps and generated inputs stable.
 
 ## Component provenance
 
@@ -8,43 +8,19 @@ The local `esphome/components/wavin_ahc9000` directory comes from heinekmadsenâ€
 
 ## Restore the release
 
-Extract the archived source into an empty directory. The accompanying release files live outside Git. Verify their checksums in the release directory first. The factory image and verification inputs use a test key. Build with your own room map and key before installation.
+Run `just restore` from the current checkout with the release files in `release/`. The recipe verifies their checksums, loads the image into your Podman store, and extracts the toolchain into `.build-tools/cache`. To restore a clean cache alongside an existing one, set `WAVIN_CACHE` to a fresh path for restore and subsequent builds.
 
-```sh
-(cd release && sha256sum -c SHA256SUMS)
-mkdir bridge
-tar -xf release/source.tar -C bridge
-docker load -i release/esphome-image.tar
-mkdir -p bridge/.build-tools/cache
-tar --zstd -xf release/build-cache.tar.zst -C bridge/.build-tools/cache
-cd bridge
-```
+Run `just init`, configure your rooms, then run `just check` and `just build`. For an exact comparison to the archived firmware, use the YAML files from `release/test-inputs/` in a separate checkout. Compare the SHA-256 of `.esphome/build/wavin-bridge/.pioenvs/wavin-bridge/firmware.factory.bin` to the recorded example below. Use a private key for installation.
 
-Create the two local YAML files as described in the README. For an exact verification build, copy `../release/test-inputs/*.yaml` into the source directory instead.
+## Online bootstrap
 
-```sh
-WAVIN_OFFLINE=1 just check
-WAVIN_OFFLINE=1 just build
-sha256sum .esphome/build/wavin-bridge/.pioenvs/wavin-bridge/firmware.factory.bin
-```
-
-Docker runs with networking disabled when `WAVIN_OFFLINE=1`. On a Linux host with Bubblewrap, an unpacked copy of the same image can also run the recipes. Export the saved Docker archive with crane, create the cache mount point and use the root filesystem by absolute path.
-
-```sh
-mkdir -p .build-tools/rootfs
-../release/crane export - - < ../release/esphome-image.tar | tar -xf - -C .build-tools/rootfs
-mkdir -p .build-tools/rootfs/cache
-export WAVIN_ROOTFS="$PWD/.build-tools/rootfs"
-WAVIN_OFFLINE=1 just build
-```
-
-The cache contains third-party packages and the ESP-IDF Python environment with paths under `/cache`. Restore it intact. For subsequent USB installation run `just upload /dev/ttyUSB0` from the directory where the firmware was built.
+For a checkout without release archives, `WAVIN_OFFLINE=0 just build` explicitly allows Podman to fetch the pinned image and ESPHome to populate the toolchain cache. Run `just init` first. The verified archive is the reference for the exact historical dependency set.
 
 ## Build manifest
 
 The release includes `manifests/versions.txt`, SHA-256 lists for resolved package files and original downloads, and an aggregate checksum for each release file. The IDF dependency lock pins Espressif mDNS 1.8.2. ESPHome clears that lock during first-time code generation, so the build recipe installs it between generation and compilation. The restored cache supplies the matching managed component source.
 
-The archived `just` executable is version 1.43.0 for Linux amd64. From the extracted source directory, use `../release/just` anywhere these instructions use `just` if needed. Preserve the entire release directory for recovery.
+The archived `just` executable is version 1.43.0 for Linux amd64. It can be installed on your PATH. Preserve the entire release directory for recovery.
 
 ## Verified build
 

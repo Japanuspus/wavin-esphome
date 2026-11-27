@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
+./scripts/requirements
 image=ghcr.io/esphome/esphome@sha256:3c695e452b3ed1d901d4380dc784921e009f9dd92b20da05b0649982ae62ebf0
 cache=${WAVIN_CACHE:-"$PWD/.build-tools/cache"}
+if [[ ${WAVIN_OFFLINE:-1} != 0 && ! -d "$cache/platformio/packages" ]]; then
+    echo "Pinned build cache missing. Run just restore first." >&2
+    exit 1
+fi
 mkdir -p "$cache"
 cache=$(realpath "$cache")
 env_args=(SOURCE_DATE_EPOCH=1759276800 PYTHONHASHSEED=0 PLATFORMIO_CORE_DIR=/cache/platformio
@@ -29,20 +34,20 @@ case ${1:-} in
         args=(esphome upload wavin.yaml --device "$device" --file "$factory") ;;
     *) exit 2 ;;
 esac
-if [[ -n ${WAVIN_ROOTFS:-} ]]; then
-    # Use the unpacked pinned image on hosts with rootless Bubblewrap.
-    options=(--ro-bind "$WAVIN_ROOTFS" / --proc /proc --dev /dev --tmpfs /tmp
-             --ro-bind /etc/resolv.conf /etc/resolv.conf --bind "$PWD" /config
-             --bind "$cache" /cache --chdir /config)
-    [[ ${WAVIN_OFFLINE:-0} != 1 ]] || options+=(--unshare-net)
-    [[ -z "$device" ]] || options+=(--dev-bind "$device" "$device")
-    exec bwrap "${options[@]}" /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "${env_args[@]}" "${args[@]}"
-fi
-options=(--rm --platform linux/amd64 --user "$(id -u):$(id -g)" -v "$PWD:/config" -v "$cache:/cache" -w /config)
+options=(--rm --platform linux/amd64 --userns=keep-id -v "$PWD:/config" -v "$cache:/cache" -w /config)
 for value in "${env_args[@]}"; do options+=(-e "$value"); done
-[[ ${WAVIN_OFFLINE:-0} != 1 ]] || options+=(--network none)
-[[ -z "$device" ]] || options+=(--device "$device" --group-add "$(stat -c %g "$device")")
-# A restored docker archive may have only a local tag. Match its immutable image config ID.
-image_id=sha256:4387b95319ff9c25ab246e595c471a902de1d234cec6c444a51a5ca0b508078b
-if docker image inspect "$image_id" >/dev/null 2>&1; then image="$image_id"; fi
-exec docker run "${options[@]}" --entrypoint "${args[0]}" "$image" "${args[@]:1}"
+[[ ${WAVIN_OFFLINE:-1} == 0 ]] || options+=(--network none --pull=never)
+[[ -z "$device" ]] || options+=(--device "$device" --group-add keep-groups)
+# Loading the release archive preserves the immutable config ID.
+image_id=4387b95319ff9c25ab246e595c471a902de1d234cec6c444a51a5ca0b508078b
+if podman image exists "$image_id"; then
+    image="$image_id"
+else
+    status=$?
+    [[ $status == 1 ]] || exit "$status"
+    if [[ ${WAVIN_OFFLINE:-1} != 0 ]]; then
+        echo "Pinned ESPHome image missing. Run just restore first." >&2
+        exit 1
+    fi
+fi
+exec podman run "${options[@]}" --entrypoint "${args[0]}" "$image" "${args[@]:1]}"
