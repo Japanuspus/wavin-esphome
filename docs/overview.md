@@ -14,4 +14,4 @@ The LAN8720A uses GPIO17 for its 50 MHz clock output, GPIO23 and GPIO18 for mana
 
 ## Build and hardware verification
 
-The host builds the application with a local copy of the Wavin component and a pinned ESPHome toolchain. The USB recipe flashes the resulting factory image. The example firmware passed the offline rebuild check. USB installation, controller communication, and Ethernet pairing on the physical board are the remaining hardware checks. [Build and recovery](build.md) and [task tracker](../todo.md)
+The host builds the application with a local copy of the Wavin component and a pinned ESPHome toolchain. The USB recipe flashes the resulting factory image. The firmware has compiled successfully with the Podman bootstrap recipe. USB installation, controller communication, and Ethernet pairing on the physical board are the remaining hardware checks. [Build notes](build.md) and [task tracker](../todo.md)

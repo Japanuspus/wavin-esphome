@@ -4,11 +4,11 @@ This ESPHome firmware connects a Wavin AHC 9000 (Jablotron AC-116) to Home Assis
 
 ## Requirements
 
-Install **just** and **Podman** on a Linux x86-64 host and make both commands available on `PATH`. Configure rootless Podman for your user. USB upload uses the `crun` runtime to retain serial-device group access. Local setup uses Python 3, and release recovery uses GNU tar with zstd support.
+Install **just**, **Podman**, and **uv** on a Linux x86-64 host and make all three commands available on `PATH`. Configure rootless Podman for your user. USB upload uses the `crun` runtime to retain serial-device group access. The init recipe uses uv to run the local configuration script.
 
 ## Configure and build
 
-From the repository root, verify the release and load the archived ESPHome image and toolchain once with `just restore`. Checks and builds then run in Podman with networking disabled. For a checkout without the release archives, see the [online bootstrap instructions](docs/build.md#online-bootstrap).
+From the repository root, create your local configuration.
 
 ```sh
 just init
@@ -16,12 +16,16 @@ just init
 
 This creates `rooms.yaml` and `secrets.yaml` and preserves existing copies. Edit `rooms.yaml` to match the output numbers on your Wavin controller. Use `name: Bedroom` and `channel: 1` for a thermostat controlling output 1, or `members: [2, 3]` for a thermostat shared by outputs 2 and 3. Use each connected output once. Keep the encryption key for pairing and subsequent builds. The build uses local configuration and works with Home Assistant disconnected.
 
+For the first build, run `just bootstrap`. This builds online with the pinned ESPHome image and populates the local toolchain cache. Subsequent checks and builds use the local inputs.
+
 ```sh
 just check
 just build
 ```
 
-See the [technical overview](docs/overview.md) for the data flow and the [build notes](docs/build.md) for release recovery.
+**GPIO5 warning on the ESPlan v2.1.** Keep `power_pin: GPIO5`. The ESP32 samples GPIO5 at reset to select an SDIO slave timing setting, so ESPHome flags it as a strapping pin. After startup, the board uses GPIO5 to reset the LAN8720A Ethernet chip through its `NRST` input. External pull-up or pull-down resistors can change the value sampled at reset. The factory board uses this pin as configured. [ESPlan pin assignments](reference/ESPlan_v2.1_manufacturer_README.txt) and [ESP32 datasheet](https://documentation.espressif.com/esp32_datasheet_en.html)
+
+See the [technical overview](docs/overview.md) for the data flow and the [build notes](docs/build.md) for rebuilding after configuration changes.
 
 ## Install over USB
 

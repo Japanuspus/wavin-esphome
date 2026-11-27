@@ -2,13 +2,17 @@
 default: requirements
     @{{quote(just_executable())}} --list
 
-# Check that both required host commands are on PATH.
+# Check that all required host commands are on PATH.
 requirements:
     @./scripts/requirements
 
 # Create the local room map and a private encryption key on first use.
 init: requirements
-    @python3 scripts/init-config.py
+    @uv run --no-project scripts/init-config.py
+
+# Build online to populate the Podman image store and toolchain cache.
+bootstrap: init
+    WAVIN_OFFLINE=0 ./scripts/firmware build
 
 # Validate the room map and hardware configuration.
 check:
@@ -25,11 +29,3 @@ ports: requirements
 # Flash the compiled image to the selected device.
 upload device:
     ./scripts/firmware upload {{quote(device)}}
-
-# Verify every file in the archived release.
-verify-release: requirements
-    @cd release && sha256sum -c SHA256SUMS
-
-# Prepare the archived toolchain for offline builds with Podman.
-restore: verify-release
-    @./scripts/restore

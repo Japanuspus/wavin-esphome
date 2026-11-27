@@ -4,7 +4,7 @@ set -euo pipefail
 image=ghcr.io/esphome/esphome@sha256:3c695e452b3ed1d901d4380dc784921e009f9dd92b20da05b0649982ae62ebf0
 cache=${WAVIN_CACHE:-"$PWD/.build-tools/cache"}
 if [[ ${WAVIN_OFFLINE:-1} != 0 && ! -d "$cache/platformio/packages" ]]; then
-    echo "Pinned build cache missing. Run just restore first." >&2
+    echo "Pinned build cache missing. Run just bootstrap to populate it." >&2
     exit 1
 fi
 mkdir -p "$cache"
@@ -38,7 +38,7 @@ options=(--rm --platform linux/amd64 --userns=keep-id -v "$PWD:/config" -v "$cac
 for value in "${env_args[@]}"; do options+=(-e "$value"); done
 [[ ${WAVIN_OFFLINE:-1} == 0 ]] || options+=(--network none --pull=never)
 [[ -z "$device" ]] || options+=(--device "$device" --group-add keep-groups)
-# Loading the release archive preserves the immutable config ID.
+# Use the pinned image already present in the local Podman store.
 image_id=4387b95319ff9c25ab246e595c471a902de1d234cec6c444a51a5ca0b508078b
 if podman image exists "$image_id"; then
     image="$image_id"
@@ -46,8 +46,8 @@ else
     status=$?
     [[ $status == 1 ]] || exit "$status"
     if [[ ${WAVIN_OFFLINE:-1} != 0 ]]; then
-        echo "Pinned ESPHome image missing. Run just restore first." >&2
+        echo "Pinned ESPHome image missing. Run just bootstrap to populate it." >&2
         exit 1
     fi
 fi
-exec podman run "${options[@]}" --entrypoint "${args[0]}" "$image" "${args[@]:1]}"
+exec podman run "${options[@]}" --entrypoint "${args[0]}" "$image" "${args[@]:1}"

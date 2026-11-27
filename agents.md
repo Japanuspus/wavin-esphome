@@ -2,7 +2,7 @@
 
 - **Goal**
   - Implement functionality described in `README.md`
-  - Central objective is to achieve a fully reproducible build and install with only stable external dependencies, so that  a rebuild in multiple years is realistic.
+  - Prioritize stable dependencies and a cached toolchain so configuration changes can still be compiled years later.
   - Aim to achieve this objective with minimal modificiation to prior art, keeping local repository size managable.
 - **Maintaining documentation**
   - Implementation detais and other material relevant for debugging and future development but not suitable for README should be stored in the `docs` folder.

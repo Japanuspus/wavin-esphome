@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 missing=()
-for program in just podman; do
+for program in just podman uv; do
     command -v "$program" >/dev/null || missing+=("$program")
 done
 if (( ${#missing[@]} )); then
