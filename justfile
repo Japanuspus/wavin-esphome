@@ -29,3 +29,7 @@ ports: requirements
 # Flash the compiled image to the selected device.
 upload device:
     ./scripts/firmware upload {{quote(device)}}
+
+# Monitor USB debug logs at 115200 baud using GNU Screen.
+monitor device:
+    screen {{quote(device)}} 115200

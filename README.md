@@ -35,6 +35,16 @@ Connect the ESPlan to the build computer with a USB-C data cable. Run `just port
 just upload /dev/ttyUSB0
 ```
 
+## Monitor USB debug logs
+
+With GNU Screen installed, use the device path from `just ports` to watch the firmware logs at 115200 baud.
+
+```sh
+just monitor /dev/ttyUSB0
+```
+
+To close the monitor and release the port for uploading, press **Ctrl+A**, then **K**, then **Y** to confirm.
+
 ## Connect to the Wavin controller
 
 Use a separate Ethernet patch cable from the ESPlan LAN jack to your network. For the Wavin connection, wire a modified patch cable from either Wavin CTS socket to the ESPlan screw terminals. Identify conductors by RJ45 pin number and check continuity before connecting power.
